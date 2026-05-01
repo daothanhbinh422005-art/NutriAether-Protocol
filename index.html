@@ -1,51 +1,670 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>NutriAether Protocol Quiz</title>
+
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag("js", new Date());
+gtag("config", "G-XXXXXXXXXX");
+</script>
+
 <style>
-body{font-family:Arial;margin:0;background:#f7f7f7}
-.quiz{max-width:420px;margin:auto;background:white;padding:20px}
-.progress{height:6px;background:#ddd;margin-bottom:15px}
-.bar{height:6px;background:black;width:0%}
-button{width:100%;padding:15px;margin:8px 0;border:1px solid #000;background:white;border-radius:10px}
-.cta{background:black;color:white}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial, sans-serif;
+  background:#f4f4f4;
+  color:#111;
+}
+.quiz{
+  max-width:430px;
+  min-height:100vh;
+  margin:auto;
+  background:#fff;
+  padding:22px;
+}
+.logo{
+  font-size:15px;
+  font-weight:700;
+  letter-spacing:1px;
+  margin-bottom:14px;
+}
+.progress{
+  height:8px;
+  background:#ddd;
+  border-radius:30px;
+  overflow:hidden;
+  margin-bottom:14px;
+}
+.bar{
+  height:100%;
+  width:0%;
+  background:#111;
+  transition:.3s;
+}
+.timer{
+  font-size:14px;
+  color:#666;
+  margin-bottom:20px;
+}
+h1,h2,h3{margin:10px 0}
+h2{font-size:24px}
+p{
+  font-size:15px;
+  line-height:1.45;
+  color:#444;
+}
+button{
+  width:100%;
+  padding:16px;
+  margin:8px 0;
+  border:1px solid #111;
+  border-radius:14px;
+  background:#fff;
+  color:#111;
+  font-size:16px;
+  text-align:left;
+  cursor:pointer;
+}
+button:hover{
+  background:#111;
+  color:#fff;
+}
+.cta{
+  background:#111;
+  color:#fff;
+  text-align:center;
+  font-weight:700;
+}
+input{
+  width:100%;
+  padding:16px;
+  margin:10px 0;
+  border:1px solid #aaa;
+  border-radius:14px;
+  font-size:16px;
+}
+.product{
+  padding:14px;
+  margin:10px 0;
+  border-radius:14px;
+  background:#f1f1f1;
+}
+.product strong{
+  display:block;
+  margin-bottom:5px;
+}
+.benefit{
+  display:inline-block;
+  padding:8px 12px;
+  margin:4px;
+  border-radius:30px;
+  background:#eee;
+  font-size:13px;
+}
+.small{
+  font-size:13px;
+  color:#666;
+}
 </style>
 </head>
+
 <body>
 <div class="quiz">
-<div class="progress"><div class="bar" id="bar"></div></div>
-<p>Takes 30 seconds</p>
-<div id="app"></div>
+  <div class="logo">NUTRIAETHER PROTOCOL</div>
+  <div class="progress"><div class="bar" id="bar"></div></div>
+  <div class="timer">Takes 30 seconds</div>
+  <div id="app"></div>
 </div>
 
 <script>
-let step=0;
-let answers={};
+let step = 0;
+let answers = {};
+let quizStarted = false;
 
-const q=[
-{q:"What is your gender?",o:["Male","Female","Prefer not to say"]},
-{q:"Your goal?",o:["Build muscle","Lose fat","Strength","Endurance"]}
+const questions = [
+  {
+    key:"gender",
+    q:"What is your gender?",
+    type:"choice",
+    options:["Male","Female","Prefer not to say"]
+  },
+  {
+    key:"height",
+    q:"What is your height?",
+    type:"input",
+    placeholder:"cm"
+  },
+  {
+    key:"weight",
+    q:"What is your weight?",
+    type:"input",
+    placeholder:"kg"
+  },
+  {
+    key:"goal",
+    q:"What is your main goal right now?",
+    type:"choice",
+    options:[
+      "Build muscle (bulk)",
+      "Lose fat (cut)",
+      "Maintain and stay lean",
+      "Improve strength",
+      "Improve endurance"
+    ]
+  },
+  {
+    key:"style",
+    q:"How do you train?",
+    type:"choice",
+    options:[
+      "Weight training (hypertrophy)",
+      "Powerlifting",
+      "CrossFit or functional training",
+      "Running or endurance",
+      "Mixed training"
+    ]
+  },
+  {
+    key:"experience",
+    q:"How experienced are you in training?",
+    type:"choice",
+    options:[
+      "Beginner under 6 months",
+      "Intermediate 6 to 24 months",
+      "Advanced 2 plus years"
+    ]
+  },
+  {
+    key:"frequency",
+    q:"How many times do you train per week?",
+    type:"choice",
+    options:["1 to 2","3 to 4","5 to 6","Everyday"]
+  },
+  {
+    key:"problem",
+    q:"What is your biggest challenge right now?",
+    type:"choice",
+    options:[
+      "Low energy during workouts",
+      "Slow muscle gain",
+      "Hard to lose fat",
+      "Poor recovery or soreness",
+      "Confused about supplements"
+    ]
+  },
+  {
+    key:"supplements",
+    q:"Do you currently use supplements?",
+    type:"choice",
+    options:[
+      "No",
+      "Yes, basic only (protein or creatine)",
+      "Yes, multiple supplements"
+    ]
+  },
+  {
+    key:"email",
+    q:"Where should we send your full protocol?",
+    type:"email",
+    placeholder:"Enter your email"
+  }
 ];
 
+function track(eventName, params = {}){
+  if(typeof gtag === "function"){
+    gtag("event", eventName, params);
+  }
+}
+
+function startQuiz(){
+  if(!quizStarted){
+    quizStarted = true;
+    track("quiz_start");
+  }
+}
+
 function render(){
-document.getElementById("bar").style.width=(step/q.length*100)+"%";
-let app=document.getElementById("app");
+  startQuiz();
 
-if(step>=q.length){
-app.innerHTML="<h2>Your plan</h2><p>Basic stack: Protein + Creatine</p><button class=cta>Get your plan</button>";
-return;
+  document.getElementById("bar").style.width = ((step / questions.length) * 100) + "%";
+  const app = document.getElementById("app");
+
+  if(step >= questions.length){
+    showResult();
+    return;
+  }
+
+  const item = questions[step];
+  app.innerHTML = `<h2>${item.q}</h2>`;
+
+  if(item.type === "choice"){
+    item.options.forEach(option => {
+      app.innerHTML += `<button onclick="selectAnswer('${item.key}', \`${option}\`)">${option}</button>`;
+    });
+  }
+
+  if(item.type === "input"){
+    app.innerHTML += `
+      <input id="inputValue" type="number" placeholder="${item.placeholder}">
+      <button class="cta" onclick="submitInput('${item.key}')">Continue</button>
+    `;
+  }
+
+  if(item.type === "email"){
+    app.innerHTML += `
+      <p class="small">We use this to send your daily protocol PDF.</p>
+      <input id="inputValue" type="email" placeholder="${item.placeholder}">
+      <button class="cta" onclick="submitEmail('${item.key}')">Show my result</button>
+    `;
+  }
+
+  track("quiz_step_view", {
+    step_number: step + 1,
+    step_key: item.key
+  });
 }
 
-app.innerHTML="<h2>"+q[step].q+"</h2>";
-q[step].o.forEach(v=>{
-app.innerHTML+=`<button onclick="next('${v}')">${v}</button>`;
-});
+function selectAnswer(key, value){
+  answers[key] = value;
+
+  track("quiz_answer", {
+    step_key: key,
+    answer_value: value
+  });
+
+  step++;
+  render();
 }
 
-function next(v){
-answers["q"+step]=v;
-step++;
-render();
+function submitInput(key){
+  const value = document.getElementById("inputValue").value;
+
+  if(!value){
+    alert("Please enter a value");
+    return;
+  }
+
+  answers[key] = Number(value);
+
+  track("quiz_answer", {
+    step_key: key,
+    answer_value: value
+  });
+
+  step++;
+  render();
+}
+
+function submitEmail(key){
+  const value = document.getElementById("inputValue").value;
+
+  if(!value || !value.includes("@")){
+    alert("Please enter a valid email");
+    return;
+  }
+
+  answers[key] = value;
+
+  track("lead_capture", {
+    email_submitted: "yes"
+  });
+
+  step++;
+  render();
+}
+
+function calculateBMI(){
+  const heightM = answers.height / 100;
+  return answers.weight / (heightM * heightM);
+}
+
+function getBMIGroup(){
+  const bmi = calculateBMI();
+
+  if(bmi < 18.5) return "underweight";
+  if(bmi < 25) return "normal";
+  if(bmi < 30) return "overweight";
+  return "high";
+}
+
+function getProtocol(){
+  const goal = answers.goal || "";
+  const style = answers.style || "";
+  const experience = answers.experience || "";
+  const problem = answers.problem || "";
+  const bmiGroup = getBMIGroup();
+
+  if(goal.includes("Build muscle") && experience.includes("Beginner")){
+    return {
+      segment:"bulk_beginner",
+      title:"Starter Muscle Stack",
+      headline:"Your muscle growth plan is ready",
+      message:"You need simple, proven supplements. Focus on consistency, calorie surplus, and recovery.",
+      products:[
+        {
+          name:"Optimum Nutrition Gold Standard Whey",
+          price:"2,440,000 VND",
+          benefit:"24g protein per serving for muscle growth and recovery."
+        },
+        {
+          name:"Allmax Essentials Creatine",
+          price:"760,000 VND",
+          benefit:"5g creatine monohydrate to support strength and power."
+        },
+        {
+          name:"Optimum Nutrition Opti-Men",
+          price:"980,000 VND",
+          benefit:"Daily vitamins and minerals to support active lifestyles."
+        }
+      ],
+      benefits:["Muscle gain","Recovery","Strength"]
+    };
+  }
+
+  if(goal.includes("Build muscle")){
+    return {
+      segment:"bulk",
+      title:"Muscle Growth Stack",
+      headline:"Your size-building plan is ready",
+      message:"This stack supports calorie intake, muscle growth, strength, and recovery between sessions.",
+      products:[
+        {
+          name:"ON Serious Mass",
+          price:"1,650,000 VND",
+          benefit:"1,260 calories and 50g protein to support weight gain."
+        },
+        {
+          name:"ON Micronized Creatine",
+          price:"650,000 VND",
+          benefit:"5g creatine monohydrate to support high-intensity performance."
+        },
+        {
+          name:"Nutrex EAA+ Hydration",
+          price:"750,000 VND",
+          benefit:"EAAs and electrolytes to support recovery and hydration."
+        }
+      ],
+      benefits:["Muscle gain","Recovery","Energy"]
+    };
+  }
+
+  if(goal.includes("Lose fat")){
+    return {
+      segment:"cut",
+      title:"Lean Performance Stack",
+      headline:"Your lean performance plan is ready",
+      message:"Maintain muscle while reducing body fat. Support training quality, recovery, and hydration.",
+      products:[
+        {
+          name:"MyProtein Impact Whey Isolate",
+          price:"1,490,000 VND",
+          benefit:"Low-calorie whey isolate for lean protein intake."
+        },
+        {
+          name:"Nutricost Micronized Creatine",
+          price:"620,000 VND",
+          benefit:"Supports strength and lean muscle during a cut."
+        },
+        {
+          name:"Liquid I.V. Hydration Multiplier",
+          price:"450,000 VND",
+          benefit:"Electrolytes to support hydration and workout performance."
+        },
+        {
+          name:"NOW Ultra Omega-3 Fish Oil",
+          price:"650,000 VND",
+          benefit:"EPA and DHA support heart, brain, and joint health."
+        }
+      ],
+      benefits:["Fat loss","Recovery","Energy"]
+    };
+  }
+
+  if(goal.includes("Improve strength") || style.includes("Powerlifting")){
+    return {
+      segment:"strength",
+      title:"Strength Protocol Stack",
+      headline:"Your strength plan is ready",
+      message:"Maximize power output and recovery between heavy sessions.",
+      products:[
+        {
+          name:"Applied Nutrition ABE Pre Workout",
+          price:"1,050,000 VND",
+          benefit:"Citrulline, beta-alanine, caffeine, and creatine for training intensity."
+        },
+        {
+          name:"Thorne Creatine NSF",
+          price:"1,250,000 VND",
+          benefit:"Pure creatine monohydrate to support strength and power."
+        },
+        {
+          name:"Nutricost Electrolytes Packets",
+          price:"650,000 VND",
+          benefit:"Sodium, potassium, and magnesium for hydration."
+        },
+        {
+          name:"Rule 1 R1 Protein",
+          price:"2,349,000 VND",
+          benefit:"25g whey isolate protein for recovery."
+        }
+      ],
+      benefits:["Strength","Energy","Recovery"]
+    };
+  }
+
+  if(goal.includes("Improve endurance") || style.includes("Running")){
+    return {
+      segment:"endurance",
+      title:"Endurance Support Stack",
+      headline:"Your endurance plan is ready",
+      message:"Support hydration, long-duration performance, and recovery after training.",
+      products:[
+        {
+          name:"Nutrex EAA+ Hydration",
+          price:"750,000 VND",
+          benefit:"EAAs, coconut water powder, and electrolytes for hydration."
+        },
+        {
+          name:"Skratch Labs Hydration Sport Drink Mix",
+          price:"680,000 VND",
+          benefit:"Electrolytes and carbohydrates for training energy."
+        },
+        {
+          name:"Sports Research Triple Strength Omega-3",
+          price:"1,250,000 VND",
+          benefit:"Omega-3 support for heart, brain, and joint health."
+        },
+        {
+          name:"Dymatize ISO100",
+          price:"2,250,000 VND",
+          benefit:"Fast-absorbing isolate protein for recovery."
+        }
+      ],
+      benefits:["Endurance","Recovery","Energy"]
+    };
+  }
+
+  if(problem.includes("Low energy")){
+    return {
+      segment:"low_energy",
+      title:"Energy Boost Stack",
+      headline:"Your energy plan is ready",
+      message:"Improve workout energy, focus, and hydration during training.",
+      products:[
+        {
+          name:"ON Essential Amino Energy",
+          price:"750,000 VND",
+          benefit:"Amino acids plus natural caffeine for energy and recovery."
+        },
+        {
+          name:"Applied Nutrition ABE Pre Workout",
+          price:"1,050,000 VND",
+          benefit:"Caffeine, citrulline, beta-alanine, and creatine for intensity."
+        },
+        {
+          name:"Liquid I.V. Hydration Multiplier",
+          price:"450,000 VND",
+          benefit:"Electrolytes to support hydration."
+        }
+      ],
+      benefits:["Energy","Focus","Recovery"]
+    };
+  }
+
+  if(problem.includes("Poor recovery")){
+    return {
+      segment:"poor_recovery",
+      title:"Recovery Stack",
+      headline:"Your recovery plan is ready",
+      message:"Support muscle repair and reduce soreness between sessions.",
+      products:[
+        {
+          name:"Transparent Labs BCAA Glutamine",
+          price:"1,050,000 VND",
+          benefit:"BCAAs, glutamine, vitamin C, and coconut water powder."
+        },
+        {
+          name:"Optimum Nutrition Gold Standard Whey",
+          price:"2,440,000 VND",
+          benefit:"24g whey protein for muscle growth and repair."
+        },
+        {
+          name:"Allmax Essentials Creatine",
+          price:"760,000 VND",
+          benefit:"Creatine to support strength and recovery."
+        },
+        {
+          name:"NOW Ultra Omega-3 Fish Oil",
+          price:"650,000 VND",
+          benefit:"Omega-3 support for joint and general health."
+        }
+      ],
+      benefits:["Recovery","Muscle repair","Less soreness"]
+    };
+  }
+
+  if(problem.includes("Confused")){
+    return {
+      segment:"beginner_simple",
+      title:"Simple Starter Stack",
+      headline:"Your simple supplement plan is ready",
+      message:"Start with basic, useful products. Avoid overcomplicating your routine.",
+      products:[
+        {
+          name:"Optimum Nutrition Gold Standard Whey",
+          price:"2,440,000 VND",
+          benefit:"Easy daily protein support."
+        },
+        {
+          name:"Nutricost Micronized Creatine",
+          price:"620,000 VND",
+          benefit:"Simple strength and performance support."
+        },
+        {
+          name:"Life Extension Two-Per-Day",
+          price:"497,000 VND",
+          benefit:"Broad daily micronutrient support."
+        }
+      ],
+      benefits:["Consistency","Recovery","Strength"]
+    };
+  }
+
+  return {
+    segment:"balanced",
+    title:"Balanced Performance Stack",
+    headline:"Your performance plan is ready",
+    message:"Based on your training and goal, this stack supports performance, recovery, and consistency.",
+    products:[
+      {
+        name:"Optimum Nutrition Gold Standard Whey",
+        price:"2,440,000 VND",
+        benefit:"Protein support for muscle growth and recovery."
+      },
+      {
+        name:"Nutricost Micronized Creatine",
+        price:"620,000 VND",
+        benefit:"Creatine support for strength and power."
+      },
+      {
+        name:"Nutricost Electrolytes Packets",
+        price:"650,000 VND",
+        benefit:"Hydration support during training."
+      }
+    ],
+    benefits:["Performance","Recovery","Energy"]
+  };
+}
+
+function showResult(){
+  const result = getProtocol();
+  const bmiGroup = getBMIGroup();
+
+  document.getElementById("bar").style.width = "100%";
+
+  track("quiz_complete", {
+    segment: result.segment,
+    goal: answers.goal,
+    training_style: answers.style,
+    problem: answers.problem,
+    bmi_group: bmiGroup
+  });
+
+  let productHTML = "";
+  result.products.forEach(product => {
+    productHTML += `
+      <div class="product">
+        <strong>${product.name}</strong>
+        <span>${product.price}</span>
+        <p>${product.benefit}</p>
+      </div>
+    `;
+  });
+
+  let benefitHTML = "";
+  result.benefits.forEach(benefit => {
+    benefitHTML += `<span class="benefit">${benefit}</span>`;
+  });
+
+  document.getElementById("app").innerHTML = `
+    <h2>${result.headline}</h2>
+    <h3>${result.title}</h3>
+
+    <p>Based on your training and goal, this is your optimized stack.</p>
+    <p>${result.message}</p>
+
+    <h3>Product bundle</h3>
+    ${productHTML}
+
+    <h3>Clear benefits</h3>
+    <div>${benefitHTML}</div>
+
+    <button class="cta" onclick="ctaClick()">Get your plan now</button>
+    <button onclick="downloadProtocol()">Download your daily protocol PDF</button>
+
+    <p class="small">This recommendation is for educational purposes only. It is not medical advice.</p>
+  `;
+}
+
+function ctaClick(){
+  track("cta_click", {
+    segment: getProtocol().segment
+  });
+  alert("Plan request recorded. Connect this button to your product page later.");
+}
+
+function downloadProtocol(){
+  track("protocol_pdf_download_click", {
+    segment: getProtocol().segment
+  });
+  alert("Connect this button to your Google Drive PDF link later.");
 }
 
 render();
