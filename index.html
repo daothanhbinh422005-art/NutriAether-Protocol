@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body{font-family:Arial;margin:0;background:#f7f7f7}
+.quiz{max-width:420px;margin:auto;background:white;padding:20px}
+.progress{height:6px;background:#ddd;margin-bottom:15px}
+.bar{height:6px;background:black;width:0%}
+button{width:100%;padding:15px;margin:8px 0;border:1px solid #000;background:white;border-radius:10px}
+.cta{background:black;color:white}
+</style>
+</head>
+<body>
+<div class="quiz">
+<div class="progress"><div class="bar" id="bar"></div></div>
+<p>Takes 30 seconds</p>
+<div id="app"></div>
+</div>
+
+<script>
+let step=0;
+let answers={};
+
+const q=[
+{q:"What is your gender?",o:["Male","Female","Prefer not to say"]},
+{q:"Your goal?",o:["Build muscle","Lose fat","Strength","Endurance"]}
+];
+
+function render(){
+document.getElementById("bar").style.width=(step/q.length*100)+"%";
+let app=document.getElementById("app");
+
+if(step>=q.length){
+app.innerHTML="<h2>Your plan</h2><p>Basic stack: Protein + Creatine</p><button class=cta>Get your plan</button>";
+return;
+}
+
+app.innerHTML="<h2>"+q[step].q+"</h2>";
+q[step].o.forEach(v=>{
+app.innerHTML+=`<button onclick="next('${v}')">${v}</button>`;
+});
+}
+
+function next(v){
+answers["q"+step]=v;
+step++;
+render();
+}
+
+render();
+</script>
+</body>
+</html>
