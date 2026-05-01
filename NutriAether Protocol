@@ -1,0 +1,200 @@
+<iframe
+  srcdoc='
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body{font-family:Arial,sans-serif;margin:0;background:#f7f7f7;color:#111}
+.quiz{max-width:420px;margin:auto;background:white;min-height:560px;padding:24px;box-sizing:border-box}
+.progress{height:8px;background:#ddd;border-radius:20px;margin-bottom:18px}
+.bar{height:8px;background:#111;border-radius:20px;width:0%}
+.small{font-size:14px;color:#666;margin-bottom:16px}
+h2{font-size:24px;margin:12px 0}
+button{width:100%;padding:16px;margin:8px 0;border:1px solid #111;background:white;border-radius:12px;font-size:16px;text-align:left}
+button:hover{background:#111;color:white}
+input{width:100%;padding:16px;font-size:18px;border:1px solid #aaa;border-radius:12px;margin:10px 0;box-sizing:border-box}
+.cta{background:#111;color:white;text-align:center;font-weight:bold}
+.product{background:#f1f1f1;padding:14px;border-radius:12px;margin:10px 0}
+.benefits span{display:inline-block;background:#eee;padding:8px 10px;border-radius:20px;margin:4px;font-size:14px}
+</style>
+</head>
+<body>
+<div class="quiz">
+  <div class="progress"><div class="bar" id="bar"></div></div>
+  <div class="small">Takes 30 seconds</div>
+  <div id="app"></div>
+</div>
+
+<script>
+let step=0;
+let answers={};
+
+const questions=[
+  {key:"gender",q:"What is your gender?",type:"choice",options:["Male","Female","Prefer not to say"]},
+  {key:"height",q:"What is your height?",type:"input",unit:"cm"},
+  {key:"weight",q:"What is your weight?",type:"input",unit:"kg"},
+  {key:"goal",q:"What is your main goal right now?",type:"choice",options:["Build muscle (bulk)","Lose fat (cut)","Maintain and stay lean","Improve strength","Improve endurance"]},
+  {key:"style",q:"How do you train?",type:"choice",options:["Weight training (hypertrophy)","Powerlifting","CrossFit or functional training","Running or endurance","Mixed training"]},
+  {key:"experience",q:"How experienced are you in training?",type:"choice",options:["Beginner under 6 months","Intermediate 6 to 24 months","Advanced 2 plus years"]},
+  {key:"frequency",q:"How many times do you train per week?",type:"choice",options:["1 to 2","3 to 4","5 to 6","Everyday"]},
+  {key:"problem",q:"What is your biggest challenge right now?",type:"choice",options:["Low energy during workouts","Slow muscle gain","Hard to lose fat","Poor recovery or soreness","Confused about supplements"]},
+  {key:"supplements",q:"Do you currently use supplements?",type:"choice",options:["No","Yes, basic only (protein or creatine)","Yes, multiple supplements"]}
+];
+
+function render(){
+  document.getElementById("bar").style.width=((step/questions.length)*100)+"%";
+  const app=document.getElementById("app");
+
+  if(step>=questions.length){
+    showResult();
+    return;
+  }
+
+  const item=questions[step];
+  app.innerHTML="<h2>"+item.q+"</h2>";
+
+  if(item.type==="choice"){
+    item.options.forEach(opt=>{
+      app.innerHTML+=`<button onclick="selectAnswer(&quot;${item.key}&quot;,&quot;${opt}&quot;)">${opt}</button>`;
+    });
+  } else {
+    app.innerHTML+=`
+      <input id="inputValue" type="number" placeholder="${item.unit}">
+      <button class="cta" onclick="submitInput(&quot;${item.key}&quot;)">Continue</button>
+    `;
+  }
+}
+
+function selectAnswer(key,value){
+  answers[key]=value;
+  step++;
+  render();
+}
+
+function submitInput(key){
+  const value=document.getElementById("inputValue").value;
+  if(!value){alert("Please enter a value");return;}
+  answers[key]=Number(value);
+  step++;
+  render();
+}
+
+function calculateBMI(){
+  const h=answers.height/100;
+  return answers.weight/(h*h);
+}
+
+function getProtocol(){
+  const goal=answers.goal;
+  const style=answers.style;
+  const exp=answers.experience;
+  const problem=answers.problem;
+  const bmi=calculateBMI();
+
+  if(goal.includes("Build muscle") && exp.includes("Beginner")){
+    return {
+      title:"Starter Muscle Stack",
+      message:"You need simple, proven supplements. Focus on consistency, recovery, and enough protein.",
+      products:["Protein powder","Creatine monohydrate","Basic multivitamin"],
+      benefits:["Muscle gain","Recovery","Consistency"]
+    };
+  }
+
+  if(goal.includes("Lose fat") && exp.includes("Intermediate")){
+    return {
+      title:"Lean Performance Stack",
+      message:"Maintain muscle while reducing body fat. Support training quality and daily recovery.",
+      products:["Protein powder","Creatine monohydrate","Fat support","Electrolytes"],
+      benefits:["Fat loss","Muscle retention","Energy"]
+    };
+  }
+
+  if(goal.includes("strength") || style.includes("Powerlifting")){
+    return {
+      title:"Strength Protocol Stack",
+      message:"Maximize power output and recovery between heavy sessions.",
+      products:["Creatine monohydrate","Pre-workout","Electrolytes"],
+      benefits:["Strength","Energy","Recovery"]
+    };
+  }
+
+  if(goal.includes("endurance") || style.includes("Running")){
+    return {
+      title:"Endurance Support Stack",
+      message:"Support hydration, recovery, and long-duration performance.",
+      products:["Electrolytes","Recovery protein","Omega 3"],
+      benefits:["Endurance","Hydration","Recovery"]
+    };
+  }
+
+  if(problem.includes("Low energy")){
+    return {
+      title:"Energy Support Stack",
+      message:"Improve workout energy and reduce performance drops during training.",
+      products:["Pre-workout","Electrolytes","Creatine monohydrate"],
+      benefits:["Energy","Focus","Performance"]
+    };
+  }
+
+  if(problem.includes("Poor recovery")){
+    return {
+      title:"Recovery Protocol Stack",
+      message:"Support muscle repair and reduce soreness after training.",
+      products:["Protein powder","Creatine monohydrate","Omega 3"],
+      benefits:["Recovery","Muscle repair","Less soreness"]
+    };
+  }
+
+  return {
+    title:"Balanced Performance Stack",
+    message:"Based on your training and goal, this stack supports performance, recovery, and consistency.",
+    products:["Protein powder","Creatine monohydrate","Electrolytes"],
+    benefits:["Performance","Recovery","Lean body"]
+  };
+}
+
+function showResult(){
+  const result=getProtocol();
+  document.getElementById("bar").style.width="100%";
+
+  let productHTML="";
+  result.products.forEach(p=>{
+    productHTML+=`<div class="product">${p}</div>`;
+  });
+
+  let benefitHTML="";
+  result.benefits.forEach(b=>{
+    benefitHTML+=`<span>${b}</span>`;
+  });
+
+  document.getElementById("app").innerHTML=`
+    <h2>Your Performance Plan</h2>
+    <h3>${result.title}</h3>
+    <p>Based on your training and goal, this is your optimized stack.</p>
+    <p>${result.message}</p>
+
+    <h3>Product bundle</h3>
+    ${productHTML}
+
+    <h3>Clear benefits</h3>
+    <div class="benefits">${benefitHTML}</div>
+
+    <button class="cta">Get your plan now</button>
+    <button onclick="downloadPDF()">Download your daily protocol PDF</button>
+  `;
+}
+
+function downloadPDF(){
+  alert("PDF download can be connected later. For now, link this button to a Google Drive PDF.");
+}
+
+render();
+</script>
+</body>
+</html>
+'
+  width="100%"
+  height="650"
+  style="border:0;">
+</iframe>
