@@ -18,27 +18,27 @@ gtag("config", "G-XXXXXXXXXX");
 *{box-sizing:border-box}
 body{
   margin:0;
-  font-family:Arial, sans-serif;
+  font-family:Arial,sans-serif;
   background:#f4f4f4;
   color:#111;
 }
 .quiz{
-  max-width:430px;
+  max-width:460px;
   min-height:100vh;
   margin:auto;
-  background:#fff;
+  background:white;
   padding:22px;
 }
 .logo{
+  font-weight:800;
   font-size:15px;
-  font-weight:700;
   letter-spacing:1px;
   margin-bottom:14px;
 }
 .progress{
   height:8px;
   background:#ddd;
-  border-radius:30px;
+  border-radius:20px;
   overflow:hidden;
   margin-bottom:14px;
 }
@@ -49,12 +49,12 @@ body{
   transition:.3s;
 }
 .timer{
-  font-size:14px;
   color:#666;
+  font-size:14px;
   margin-bottom:20px;
 }
-h1,h2,h3{margin:10px 0}
-h2{font-size:24px}
+h2{font-size:24px;margin:12px 0}
+h3{font-size:19px;margin:18px 0 8px}
 p{
   font-size:15px;
   line-height:1.45;
@@ -67,45 +67,58 @@ button{
   border:1px solid #111;
   border-radius:14px;
   background:#fff;
-  color:#111;
   font-size:16px;
   text-align:left;
   cursor:pointer;
 }
 button:hover{
   background:#111;
-  color:#fff;
+  color:white;
 }
 .cta{
   background:#111;
-  color:#fff;
+  color:white;
   text-align:center;
   font-weight:700;
 }
 input{
   width:100%;
   padding:16px;
-  margin:10px 0;
   border:1px solid #aaa;
   border-radius:14px;
   font-size:16px;
+  margin:10px 0;
 }
 .product{
+  background:#f3f3f3;
+  border-radius:16px;
   padding:14px;
-  margin:10px 0;
-  border-radius:14px;
-  background:#f1f1f1;
+  margin:12px 0;
+}
+.product img{
+  width:100%;
+  height:180px;
+  object-fit:cover;
+  border-radius:12px;
+  background:#ddd;
+  margin-bottom:10px;
 }
 .product strong{
   display:block;
-  margin-bottom:5px;
+  font-size:16px;
+  margin-bottom:4px;
+}
+.price{
+  display:block;
+  font-weight:700;
+  margin-bottom:6px;
 }
 .benefit{
   display:inline-block;
   padding:8px 12px;
-  margin:4px;
-  border-radius:30px;
+  border-radius:20px;
   background:#eee;
+  margin:4px;
   font-size:13px;
 }
 .small{
@@ -124,6 +137,8 @@ input{
 </div>
 
 <script>
+const PDF_LINK = "PASTE_YOUR_PDF_DOWNLOAD_LINK_HERE";
+
 let step = 0;
 let answers = {};
 let quizStarted = false;
@@ -211,9 +226,9 @@ const questions = [
   },
   {
     key:"email",
-    q:"Where should we send your full protocol?",
+    q:"Enter your email to unlock your full protocol.",
     type:"email",
-    placeholder:"Enter your email"
+    placeholder:"your@email.com"
   }
 ];
 
@@ -259,7 +274,7 @@ function render(){
 
   if(item.type === "email"){
     app.innerHTML += `
-      <p class="small">We use this to send your daily protocol PDF.</p>
+      <p class="small">We will use this to send your daily protocol PDF.</p>
       <input id="inputValue" type="email" placeholder="${item.placeholder}">
       <button class="cta" onclick="submitEmail('${item.key}')">Show my result</button>
     `;
@@ -271,12 +286,12 @@ function render(){
   });
 }
 
-function selectAnswer(key, value){
+function selectAnswer(key,value){
   answers[key] = value;
 
   track("quiz_answer", {
-    step_key: key,
-    answer_value: value
+    step_key:key,
+    answer_value:value
   });
 
   step++;
@@ -294,8 +309,8 @@ function submitInput(key){
   answers[key] = Number(value);
 
   track("quiz_answer", {
-    step_key: key,
-    answer_value: value
+    step_key:key,
+    answer_value:value
   });
 
   step++;
@@ -313,7 +328,8 @@ function submitEmail(key){
   answers[key] = value;
 
   track("lead_capture", {
-    email_submitted: "yes"
+    email_submitted:"yes",
+    goal:answers.goal
   });
 
   step++;
@@ -321,17 +337,20 @@ function submitEmail(key){
 }
 
 function calculateBMI(){
-  const heightM = answers.height / 100;
-  return answers.weight / (heightM * heightM);
+  const h = answers.height / 100;
+  return answers.weight / (h * h);
 }
 
 function getBMIGroup(){
   const bmi = calculateBMI();
-
   if(bmi < 18.5) return "underweight";
   if(bmi < 25) return "normal";
   if(bmi < 30) return "overweight";
   return "high";
+}
+
+function img(text){
+  return "https://placehold.co/600x400/111111/FFFFFF?text=" + encodeURIComponent(text);
 }
 
 function getProtocol(){
@@ -343,25 +362,28 @@ function getProtocol(){
 
   if(goal.includes("Build muscle") && experience.includes("Beginner")){
     return {
-      segment:"bulk_beginner",
-      title:"Starter Muscle Stack",
+      segment:"starter_muscle",
       headline:"Your muscle growth plan is ready",
+      title:"Starter Muscle Stack",
       message:"You need simple, proven supplements. Focus on consistency, calorie surplus, and recovery.",
       products:[
         {
           name:"Optimum Nutrition Gold Standard Whey",
           price:"2,440,000 VND",
-          benefit:"24g protein per serving for muscle growth and recovery."
+          img:img("ON Gold Standard Whey"),
+          benefit:"24g protein per serving to support muscle growth and recovery."
         },
         {
           name:"Allmax Essentials Creatine",
           price:"760,000 VND",
-          benefit:"5g creatine monohydrate to support strength and power."
+          img:img("Allmax Creatine"),
+          benefit:"5g creatine monohydrate to support strength and power output."
         },
         {
           name:"Optimum Nutrition Opti-Men",
           price:"980,000 VND",
-          benefit:"Daily vitamins and minerals to support active lifestyles."
+          img:img("ON Opti-Men"),
+          benefit:"Daily vitamins and minerals for active users."
         }
       ],
       benefits:["Muscle gain","Recovery","Strength"]
@@ -370,24 +392,33 @@ function getProtocol(){
 
   if(goal.includes("Build muscle")){
     return {
-      segment:"bulk",
-      title:"Muscle Growth Stack",
+      segment:"muscle_growth",
       headline:"Your size-building plan is ready",
+      title:"Muscle Growth Stack",
       message:"This stack supports calorie intake, muscle growth, strength, and recovery between sessions.",
       products:[
         {
           name:"ON Serious Mass",
           price:"1,650,000 VND",
+          img:img("ON Serious Mass"),
           benefit:"1,260 calories and 50g protein to support weight gain."
         },
         {
-          name:"ON Micronized Creatine",
-          price:"650,000 VND",
-          benefit:"5g creatine monohydrate to support high-intensity performance."
+          name:"Optimum Nutrition Gold Standard Whey",
+          price:"2,440,000 VND",
+          img:img("ON Gold Standard Whey"),
+          benefit:"Fast-digesting whey protein for daily muscle recovery."
+        },
+        {
+          name:"Allmax Essentials Creatine",
+          price:"760,000 VND",
+          img:img("Allmax Creatine"),
+          benefit:"Creatine monohydrate to support power and training output."
         },
         {
           name:"Nutrex EAA+ Hydration",
           price:"750,000 VND",
+          img:img("Nutrex EAA Hydration"),
           benefit:"EAAs and electrolytes to support recovery and hydration."
         }
       ],
@@ -397,29 +428,33 @@ function getProtocol(){
 
   if(goal.includes("Lose fat")){
     return {
-      segment:"cut",
-      title:"Lean Performance Stack",
+      segment:"lean_performance",
       headline:"Your lean performance plan is ready",
+      title:"Lean Performance Stack",
       message:"Maintain muscle while reducing body fat. Support training quality, recovery, and hydration.",
       products:[
         {
           name:"MyProtein Impact Whey Isolate",
           price:"1,490,000 VND",
+          img:img("MyProtein Whey Isolate"),
           benefit:"Low-calorie whey isolate for lean protein intake."
         },
         {
           name:"Nutricost Micronized Creatine",
           price:"620,000 VND",
-          benefit:"Supports strength and lean muscle during a cut."
+          img:img("Nutricost Creatine"),
+          benefit:"Supports strength and lean muscle while cutting."
         },
         {
           name:"Liquid I.V. Hydration Multiplier",
           price:"450,000 VND",
-          benefit:"Electrolytes to support hydration and workout performance."
+          img:img("Liquid IV Hydration"),
+          benefit:"Electrolytes to support hydration and training performance."
         },
         {
           name:"NOW Ultra Omega-3 Fish Oil",
           price:"650,000 VND",
+          img:img("NOW Omega 3"),
           benefit:"EPA and DHA support heart, brain, and joint health."
         }
       ],
@@ -429,30 +464,34 @@ function getProtocol(){
 
   if(goal.includes("Improve strength") || style.includes("Powerlifting")){
     return {
-      segment:"strength",
-      title:"Strength Protocol Stack",
+      segment:"strength_protocol",
       headline:"Your strength plan is ready",
+      title:"Strength Protocol Stack",
       message:"Maximize power output and recovery between heavy sessions.",
       products:[
         {
           name:"Applied Nutrition ABE Pre Workout",
           price:"1,050,000 VND",
+          img:img("ABE Pre Workout"),
           benefit:"Citrulline, beta-alanine, caffeine, and creatine for training intensity."
         },
         {
           name:"Thorne Creatine NSF",
           price:"1,250,000 VND",
+          img:img("Thorne Creatine"),
           benefit:"Pure creatine monohydrate to support strength and power."
         },
         {
           name:"Nutricost Electrolytes Packets",
           price:"650,000 VND",
+          img:img("Nutricost Electrolytes"),
           benefit:"Sodium, potassium, and magnesium for hydration."
         },
         {
           name:"Rule 1 R1 Protein",
           price:"2,349,000 VND",
-          benefit:"25g whey isolate protein for recovery."
+          img:img("Rule 1 Protein"),
+          benefit:"25g whey isolate protein to support recovery."
         }
       ],
       benefits:["Strength","Energy","Recovery"]
@@ -461,29 +500,33 @@ function getProtocol(){
 
   if(goal.includes("Improve endurance") || style.includes("Running")){
     return {
-      segment:"endurance",
-      title:"Endurance Support Stack",
+      segment:"endurance_support",
       headline:"Your endurance plan is ready",
+      title:"Endurance Support Stack",
       message:"Support hydration, long-duration performance, and recovery after training.",
       products:[
         {
           name:"Nutrex EAA+ Hydration",
           price:"750,000 VND",
+          img:img("Nutrex EAA Hydration"),
           benefit:"EAAs, coconut water powder, and electrolytes for hydration."
         },
         {
           name:"Skratch Labs Hydration Sport Drink Mix",
           price:"680,000 VND",
+          img:img("Skratch Hydration"),
           benefit:"Electrolytes and carbohydrates for training energy."
         },
         {
           name:"Sports Research Triple Strength Omega-3",
           price:"1,250,000 VND",
+          img:img("Sports Research Omega 3"),
           benefit:"Omega-3 support for heart, brain, and joint health."
         },
         {
           name:"Dymatize ISO100",
           price:"2,250,000 VND",
+          img:img("Dymatize ISO100"),
           benefit:"Fast-absorbing isolate protein for recovery."
         }
       ],
@@ -493,24 +536,27 @@ function getProtocol(){
 
   if(problem.includes("Low energy")){
     return {
-      segment:"low_energy",
-      title:"Energy Boost Stack",
+      segment:"energy_boost",
       headline:"Your energy plan is ready",
+      title:"Energy Boost Stack",
       message:"Improve workout energy, focus, and hydration during training.",
       products:[
         {
           name:"ON Essential Amino Energy",
           price:"750,000 VND",
+          img:img("ON Amino Energy"),
           benefit:"Amino acids plus natural caffeine for energy and recovery."
         },
         {
           name:"Applied Nutrition ABE Pre Workout",
           price:"1,050,000 VND",
+          img:img("ABE Pre Workout"),
           benefit:"Caffeine, citrulline, beta-alanine, and creatine for intensity."
         },
         {
           name:"Liquid I.V. Hydration Multiplier",
           price:"450,000 VND",
+          img:img("Liquid IV Hydration"),
           benefit:"Electrolytes to support hydration."
         }
       ],
@@ -520,29 +566,33 @@ function getProtocol(){
 
   if(problem.includes("Poor recovery")){
     return {
-      segment:"poor_recovery",
-      title:"Recovery Stack",
+      segment:"recovery_stack",
       headline:"Your recovery plan is ready",
+      title:"Recovery Stack",
       message:"Support muscle repair and reduce soreness between sessions.",
       products:[
         {
           name:"Transparent Labs BCAA Glutamine",
           price:"1,050,000 VND",
+          img:img("Transparent Labs BCAA"),
           benefit:"BCAAs, glutamine, vitamin C, and coconut water powder."
         },
         {
           name:"Optimum Nutrition Gold Standard Whey",
           price:"2,440,000 VND",
+          img:img("ON Gold Standard Whey"),
           benefit:"24g whey protein for muscle growth and repair."
         },
         {
           name:"Allmax Essentials Creatine",
           price:"760,000 VND",
+          img:img("Allmax Creatine"),
           benefit:"Creatine to support strength and recovery."
         },
         {
           name:"NOW Ultra Omega-3 Fish Oil",
           price:"650,000 VND",
+          img:img("NOW Omega 3"),
           benefit:"Omega-3 support for joint and general health."
         }
       ],
@@ -552,24 +602,27 @@ function getProtocol(){
 
   if(problem.includes("Confused")){
     return {
-      segment:"beginner_simple",
-      title:"Simple Starter Stack",
+      segment:"simple_starter",
       headline:"Your simple supplement plan is ready",
+      title:"Simple Starter Stack",
       message:"Start with basic, useful products. Avoid overcomplicating your routine.",
       products:[
         {
           name:"Optimum Nutrition Gold Standard Whey",
           price:"2,440,000 VND",
+          img:img("ON Gold Standard Whey"),
           benefit:"Easy daily protein support."
         },
         {
           name:"Nutricost Micronized Creatine",
           price:"620,000 VND",
+          img:img("Nutricost Creatine"),
           benefit:"Simple strength and performance support."
         },
         {
           name:"Life Extension Two-Per-Day",
           price:"497,000 VND",
+          img:img("Life Extension Multi"),
           benefit:"Broad daily micronutrient support."
         }
       ],
@@ -578,24 +631,27 @@ function getProtocol(){
   }
 
   return {
-    segment:"balanced",
-    title:"Balanced Performance Stack",
+    segment:"balanced_performance",
     headline:"Your performance plan is ready",
+    title:"Balanced Performance Stack",
     message:"Based on your training and goal, this stack supports performance, recovery, and consistency.",
     products:[
       {
         name:"Optimum Nutrition Gold Standard Whey",
         price:"2,440,000 VND",
+        img:img("ON Gold Standard Whey"),
         benefit:"Protein support for muscle growth and recovery."
       },
       {
         name:"Nutricost Micronized Creatine",
         price:"620,000 VND",
+        img:img("Nutricost Creatine"),
         benefit:"Creatine support for strength and power."
       },
       {
         name:"Nutricost Electrolytes Packets",
         price:"650,000 VND",
+        img:img("Nutricost Electrolytes"),
         benefit:"Hydration support during training."
       }
     ],
@@ -610,19 +666,20 @@ function showResult(){
   document.getElementById("bar").style.width = "100%";
 
   track("quiz_complete", {
-    segment: result.segment,
-    goal: answers.goal,
-    training_style: answers.style,
-    problem: answers.problem,
-    bmi_group: bmiGroup
+    segment:result.segment,
+    goal:answers.goal,
+    training_style:answers.style,
+    problem:answers.problem,
+    bmi_group:bmiGroup
   });
 
   let productHTML = "";
   result.products.forEach(product => {
     productHTML += `
       <div class="product">
+        <img src="${product.img}" alt="${product.name}">
         <strong>${product.name}</strong>
-        <span>${product.price}</span>
+        <span class="price">${product.price}</span>
         <p>${product.benefit}</p>
       </div>
     `;
@@ -655,16 +712,23 @@ function showResult(){
 
 function ctaClick(){
   track("cta_click", {
-    segment: getProtocol().segment
+    segment:getProtocol().segment
   });
-  alert("Plan request recorded. Connect this button to your product page later.");
+
+  alert("Connect this button to your Shop page later.");
 }
 
 function downloadProtocol(){
   track("protocol_pdf_download_click", {
-    segment: getProtocol().segment
+    segment:getProtocol().segment
   });
-  alert("Connect this button to your Google Drive PDF link later.");
+
+  if(PDF_LINK === "PASTE_YOUR_PDF_DOWNLOAD_LINK_HERE"){
+    alert("Add your Google Drive PDF link inside the code first.");
+    return;
+  }
+
+  window.open(PDF_LINK, "_blank");
 }
 
 render();
